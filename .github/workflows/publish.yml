@@ -75,6 +75,8 @@ jobs:
           # We're using docker buildx, which doesn't actually load the images it
           # builds by default. Specifying --load does so.
           BUILD_ARGS: "--load"
+          # Docker Engine 29 on Ubuntu 24.04 requires API >= 1.44; old `up` defaults to 1.41.
+          DOCKER_API_VERSION: "1.44"
 
       - name: Publish Provider
         run: |
