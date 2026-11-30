@@ -12,7 +12,7 @@ on:
 
 jobs:
   create-tag:
-    runs-on: ubuntu-22.04
+    runs-on: fluence-2-eco
 
     steps:
       - name: Checkout

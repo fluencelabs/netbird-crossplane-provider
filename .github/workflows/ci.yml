@@ -16,11 +16,10 @@ env:
   # tool is absent, failing the coverage step in `make test`.
   GO_VERSION: '1.25.5'
   GOLANGCI_VERSION: 'v1.54.0'
-  DOCKER_BUILDX_VERSION: 'v0.9.1'
 
 jobs:
   detect-noop:
-    runs-on: ubuntu-22.04
+    runs-on: fluence-2-eco
     outputs:
       noop: ${{ steps.noop.outputs.should_skip }}
     steps:
@@ -34,7 +33,7 @@ jobs:
 
 
   lint:
-    runs-on: ubuntu-22.04
+    runs-on: fluence-4
     needs: detect-noop
     if: needs.detect-noop.outputs.noop != 'true'
 
@@ -79,7 +78,7 @@ jobs:
       #     skip-cache: true
 
   check-diff:
-    runs-on: ubuntu-22.04
+    runs-on: fluence-4
     needs: detect-noop
     if: needs.detect-noop.outputs.noop != 'true'
 
@@ -126,7 +125,7 @@ jobs:
         run: git diff
 
   unit-tests:
-    runs-on: ubuntu-22.04
+    runs-on: fluence-4
     needs: detect-noop
     if: needs.detect-noop.outputs.noop != 'true'
 
@@ -175,7 +174,7 @@ jobs:
           file: _output/tests/linux_amd64/coverage.txt
 
   publish-artifacts:
-    runs-on: ubuntu-22.04
+    runs-on: fluence-4
     needs: detect-noop
     if: needs.detect-noop.outputs.noop != 'true'
 
@@ -186,9 +185,8 @@ jobs:
           platforms: all
 
       - name: Setup Docker Buildx
-        uses: docker/setup-buildx-action@v2
+        uses: docker/setup-buildx-action@v3
         with:
-          version: ${{ env.DOCKER_BUILDX_VERSION }}
           install: true
 
       - name: Checkout
@@ -231,6 +229,8 @@ jobs:
           # We're using docker buildx, which doesn't actually load the images it
           # builds by default. Specifying --load does so.
           BUILD_ARGS: "--load"
+          # Docker Engine 29 on Ubuntu 24.04 requires API >= 1.44; old `up` defaults to 1.41.
+          DOCKER_API_VERSION: "1.44"
 
       - name: Publish Artifacts to GitHub
         uses: actions/upload-artifact@v4
